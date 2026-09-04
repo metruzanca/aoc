@@ -13,7 +13,7 @@ pub fn parse(input: String) -> Input {
   #(quick.int(a), quick.int(b))
 }
 
-const pt_1_example_answer = 1_227_775_554
+// const pt_1_example_answer = 1_227_775_554
 
 const pt_2_example_answer = 4_174_379_265
 
