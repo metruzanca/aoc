@@ -18,7 +18,7 @@ const bad_substrings = [#("a", "b"), #("c", "d"), #("p", "q"), #("x", "y")]
 
 fn has_bad_pair(pair: #(String, String)) {
   use sub <- list.any(bad_substrings)
-  sub == pair
+  sub.0 == pair.0 && sub.1 == pair.1
 }
 
 fn has_valid_pairs(chars: List(String)) {
@@ -28,7 +28,7 @@ fn has_valid_pairs(chars: List(String)) {
   // Stop early, we found bad pair. Its a bad word
   use <- bool.guard(has_bad_pair(pair), list.Stop(False))
   // Stop early, we found at least one matching pair. Its a good word
-  use <- bool.guard(pair.0 == pair.1, list.Stop(True))
+  use <- bool.guard(pair.0 == pair.1, list.Continue(True))
 
   // Continue until we find a matching pair (if it exists)
   list.Continue(acc)
