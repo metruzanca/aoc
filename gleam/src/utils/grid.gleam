@@ -4,11 +4,11 @@
 /// Functionally, its not different than a 2d array.
 import gleam/dict.{type Dict}
 
+/// Direction can represented as a Point, which is convenient for incrementing coords
 pub type Point {
   Point(x: Int, y: Int)
 }
 
-// Coordinate changes to move in said direction
 pub const north = Point(1, 0)
 
 pub const south = Point(-1, 0)
