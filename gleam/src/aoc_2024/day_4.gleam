@@ -2,7 +2,22 @@ import gleam/dict
 import gleam/list
 import gleam/result
 import gleam/string
-import utils/grid.{type Grid, type Point, type Word, Point, directions}
+import utils/grid.{type Grid, type Point, Point}
+
+/// A word is a list of points, which can be used to look up the letter
+pub type Word =
+  List(Point)
+
+pub const directions = [
+  grid.north,
+  grid.south,
+  grid.east,
+  grid.west,
+  grid.north_east,
+  grid.north_west,
+  grid.south_east,
+  grid.south_west,
+]
 
 // Written by reverse engineering solutions from:
 // - https://github.com/hunkyjimpjorps
@@ -36,7 +51,7 @@ fn count_words(
 }
 
 /// Builds the word from the values in the Grid using our list of Points
-/// 
+///
 /// We use results, because we might be "indexing" outside of the grid,
 /// as our fn word_lookups generates point lists optimistically.
 /// This function is what tells us if they're valid or not.
@@ -48,7 +63,7 @@ fn get_word(in grid: Grid(String), at points: Word) {
 
 /// Given a word and a starting position, generates a
 /// list of words represented by a coordinate list.
-/// 
+///
 /// This allows us to easily check the letters of the word
 fn word_lookups(str: String, pos: Point) -> List(Word) {
   let chars = string.to_graphemes(str)
