@@ -1,9 +1,9 @@
-import utils/quick
 import gleam/list
 import gleam/string
+import utils/quick
 
 pub fn parse(input: String) {
-  let chars = string.to_graphemes(input)
+  string.to_graphemes(input)
 }
 
 fn char_to_int(c: String) {
@@ -30,7 +30,7 @@ pub fn pt_2(input: List(String)) {
   // In imperative, pointer to keep track of floor, then when floor = -1 return index of char + 1.
   // In gleam this is closest to "find"
   input
-  |>  find_basement(0, 0)
+  |> find_basement(0, 0)
   |> quick.unwrap
 }
 
@@ -40,7 +40,8 @@ fn find_basement(chars: List(String), floor: Int, index: Int) {
     [c, ..rest] -> {
       let new_floor = floor + char_to_int(c)
       case new_floor == -1 {
-        True -> Ok(index + 1) // problem wants 1-based index
+        // problem wants 1-based index
+        True -> Ok(index + 1)
         False -> find_basement(rest, new_floor, index + 1)
       }
     }
