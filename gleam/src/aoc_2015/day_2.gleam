@@ -33,12 +33,32 @@ fn min_side(item: Item) {
   |> int.min(side3)
 }
 
+fn min_perimeter(item: Item) {
+  let side1 = item.l * 2 + item.w * 2
+  let side2 = item.w * 2 + item.h * 2
+  let side3 = item.h * 2 + item.l * 2
+
+  side1
+  |> int.min(side2)
+  |> int.min(side3)
+}
+
+// Calculate wrapping paper size
 pub fn pt_1(input: List(Item)) {
   use acc, item <- list.fold(input, 0)
 
   acc + surface_area(item) + min_side(item)
 }
 
+fn item_volume(item: Item) {
+  item.l * item.w * item.h
+}
+
+// 3944695 is too high
+
+// Calculate Ribbon size
 pub fn pt_2(input: List(Item)) {
-  todo as "part 2 not implemented"
+  use acc, item <- list.fold(input, 0)
+
+  acc + min_perimeter(item) + item_volume(item)
 }
