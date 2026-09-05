@@ -44,37 +44,24 @@ fn at_least_one_gift(houses: Dict(Point, Int)) {
   acc + 1
 }
 
+const santa = #(0, Point(0, 0))
+
 pub fn pt_1(input: List(grid.Point)) {
   // dict for coordinates as key with count of visits
   // store current position.
-
-  let initial_state = State(houses: dict.new(), pos: [#(0, Point(0, 0))])
+  let initial_state = State(houses: dict.new(), pos: [santa])
   let state = list.fold(input, initial_state, visit_santa)
   at_least_one_gift(state.houses)
 }
 
 fn visit_house_coop(state: State, direction: grid.Point, index: Int) {
-  todo
-  // case index {
-  //   i if i % 2 == 0 -> visit_house(state, direction)
-  //   _ ->
-  // }
-
-  // let santa = Point(state.santa.x + direction.x, state.pos.y + direction.y)
-
-  // let houses =
-  //   dict.upsert(state.houses, santa, fn(opt) {
-  //     case opt {
-  //       Some(value) -> value + 1
-  //       None -> 1
-  //     }
-  //   })
-
-  // State(houses, santa, state.robo)
+  visit_house(state, direction, index % 2)
 }
 
+const robo_santa = #(1, Point(0, 0))
+
 pub fn pt_2(input: List(grid.Point)) {
-  let initial_state = State(houses: dict.new(), pos: [#(0, Point(0, 0))])
+  let initial_state = State(houses: dict.new(), pos: [santa, robo_santa])
   let state = list.index_fold(input, initial_state, visit_house_coop)
   at_least_one_gift(state.houses)
 }
