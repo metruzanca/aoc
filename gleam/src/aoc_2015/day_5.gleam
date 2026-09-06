@@ -79,7 +79,7 @@ type Char {
   Char(letter: String, index: Int)
 }
 
-fn has_twice_appearing_pair(chars: List(String)) {
+fn missing_twice_appearing_pair(chars: List(String)) {
   chars
   |> list.index_map(fn(letter, index) { Char(letter, index) })
   |> list.window_by_2
@@ -87,17 +87,16 @@ fn has_twice_appearing_pair(chars: List(String)) {
   |> dict.map_values(fn(_, values) { list.reverse(values) })
   |> dict.values
   |> list.map(has_non_overlapping)
-  |> list.any(function.identity)
-  |> echo
+  |> list.all(fn(x) { !x })
 }
 
-fn has_repeating_with_separator(chars: List(String)) {
+fn missing_repeating_with_separator(chars: List(String)) {
   chars
   |> list.window(3)
-  |> list.fold_until(False, fn(acc, cur) {
+  |> list.fold_until(True, fn(acc, cur) {
     case cur {
-      [] -> list.Stop(False)
-      [a, _, b] if a == b -> list.Stop(True)
+      [] -> list.Stop(True)
+      [a, _, b] if a == b -> list.Stop(False)
       [_, ..] -> list.Continue(acc)
     }
   })
@@ -106,8 +105,8 @@ fn has_repeating_with_separator(chars: List(String)) {
 pub fn pt_2(input: List(List(String))) {
   use acc, chars <- list.fold(input, 0)
 
-  use <- bool.guard(!has_twice_appearing_pair(chars), acc)
-  use <- bool.guard(!has_repeating_with_separator(chars), acc)
+  use <- bool.guard(missing_twice_appearing_pair(chars), acc)
+  use <- bool.guard(missing_repeating_with_separator(chars), acc)
 
   acc + 1
 }
