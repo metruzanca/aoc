@@ -3,9 +3,7 @@ import gleam/dict
 import gleam/function
 import gleam/list
 import gleam/option.{None, Some}
-import gleam/result
 import gleam/string
-import utils/grid
 
 pub fn parse(input: String) {
   input |> string.split("\n") |> list.map(string.to_graphemes)
@@ -30,9 +28,7 @@ fn has_invalid_pairs(chars: List(String)) {
   let windows = list.window_by_2(chars)
   use acc, pair <- list.fold_until(windows, True)
 
-  // Stop early, we found bad pair. Its a bad word
   use <- bool.guard(has_bad_pair(pair), list.Stop(True))
-  // Stop early, we found at least one matching pair. Its a good word
   use <- bool.guard(pair.0 == pair.1, list.Continue(False))
 
   // Continue until we find a matching pair (if it exists)
@@ -63,16 +59,13 @@ fn find_pairs(
 fn permutations(items: List(Int)) -> List(#(Int, Int)) {
   use acc, item1 <- list.fold(items, [])
   use acc, item2 <- list.fold(items, acc)
-
-  use <- bool.guard(item1 >= item2, acc)
-
-  case item1 == item2 {
+  case item1 >= item2 {
     True -> acc
     False -> [#(item1, item2), ..acc]
   }
 }
 
-fn count_non_overlapping(list: List(Int)) {
+fn has_non_overlapping(list: List(Int)) {
   let pairs = permutations(list)
   use acc, pair <- list.fold_until(pairs, False)
 
@@ -86,15 +79,16 @@ type Char {
   Char(letter: String, index: Int)
 }
 
-fn has_twice_appering_pair(chars: List(String)) {
+fn has_twice_appearing_pair(chars: List(String)) {
   chars
   |> list.index_map(fn(letter, index) { Char(letter, index) })
   |> list.window_by_2
   |> list.fold(dict.new(), find_pairs)
   |> dict.map_values(fn(_, values) { list.reverse(values) })
   |> dict.values
-  |> list.map(count_non_overlapping)
+  |> list.map(has_non_overlapping)
   |> list.any(function.identity)
+  |> echo
 }
 
 fn has_repeating_with_separator(chars: List(String)) {
@@ -112,7 +106,7 @@ fn has_repeating_with_separator(chars: List(String)) {
 pub fn pt_2(input: List(List(String))) {
   use acc, chars <- list.fold(input, 0)
 
-  use <- bool.guard(!has_twice_appering_pair(chars), acc)
+  use <- bool.guard(!has_twice_appearing_pair(chars), acc)
   use <- bool.guard(!has_repeating_with_separator(chars), acc)
 
   acc + 1
