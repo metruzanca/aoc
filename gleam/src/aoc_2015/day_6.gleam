@@ -1,9 +1,10 @@
 import gleam/list
 import gleam/string
+import utils/bitwise
 import utils/grid.{type Point, str_to_point}
 import utils/quick
 
-pub type Instruction {
+pub type Changes {
   LightsOn(from: Point, to: Point)
   LightsOff(from: Point, to: Point)
   Toggle(from: Point, to: Point)
@@ -28,11 +29,31 @@ pub fn parse(input: String) {
   |> list.map(quick.unwrap)
 }
 
-pub fn pt_1(input: List(Instruction)) {
-  input
-  |> echo
+fn create_grid() {
+  let size = 1000
+  list.repeat(<<0:size(size)>>, size)
 }
 
-pub fn pt_2(input: List(Instruction)) {
+fn count_lights(lights: List(BitArray)) {
+  use acc, row <- list.fold(lights, 0)
+  acc + bitwise.count_bits(row)
+}
+
+fn flip_lights(lights: List(BitArray), changes: List(Changes)) {
+  use lights, change <- list.fold(changes, lights)
+
+  todo
+}
+
+// Two ideas:
+// - naive: dict(Point(), Bool)
+// - probably best learning: bit array?
+pub fn pt_1(input: List(Changes)) {
+  create_grid()
+  |> flip_lights(input)
+  |> count_lights
+}
+
+pub fn pt_2(input: List(Changes)) {
   todo as "part 2 not implemented"
 }
