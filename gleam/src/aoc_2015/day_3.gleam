@@ -39,11 +39,6 @@ fn visit_santa(acc, item) {
   visit_house(acc, item, 0)
 }
 
-fn at_least_one_gift(houses: Dict(Point, Int)) {
-  use acc, _k, _v <- dict.fold(houses, 0)
-  acc + 1
-}
-
 const santa = #(0, Point(0, 0))
 
 pub fn pt_1(input: List(grid.Point)) {
@@ -51,7 +46,7 @@ pub fn pt_1(input: List(grid.Point)) {
   // store current position.
   let initial_state = State(houses: dict.new(), pos: [santa])
   let state = list.fold(input, initial_state, visit_santa)
-  at_least_one_gift(state.houses)
+  dict.fold(state.houses, 0, fn(acc, _k, _v) { acc + 1 })
 }
 
 fn visit_house_coop(state: State, direction: grid.Point, index: Int) {
@@ -63,5 +58,5 @@ const robo_santa = #(1, Point(0, 0))
 pub fn pt_2(input: List(grid.Point)) {
   let initial_state = State(houses: dict.new(), pos: [santa, robo_santa])
   let state = list.index_fold(input, initial_state, visit_house_coop)
-  at_least_one_gift(state.houses)
+  dict.fold(state.houses, 0, fn(acc, _k, _v) { acc + 1 })
 }
