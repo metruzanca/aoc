@@ -9,20 +9,21 @@ const dodont_pattern = "do\\(\\)((.|\n)+?)don't\\(\\)"
 const mul_pattern = "mul\\(\\d+,\\d+\\)"
 
 pub fn parse(input: String) {
+  let input = string.trim(input)
   "do()" <> input <> "don't()"
 }
 
-pub fn pt_1(input: String) {
+pub fn part1(input: String) {
   input
   |> regex_scan(mul_pattern)
   |> list.map(parse_mul)
   |> int.sum
 }
 
-pub fn pt_2(input: String) {
+pub fn part2(input: String) {
   input
   |> regex_scan(dodont_pattern)
-  |> list.map(pt_1)
+  |> list.map(part1)
   |> int.sum
 }
 

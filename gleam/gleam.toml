@@ -1,72 +1,8 @@
-name = "main"
+name = "advent"
 version = "1.0.0"
+target = "erlang"
 
 [dependencies]
-gleam_stdlib = ">= 0.34.0 and < 2.0.0"
-simplifile = ">= 2.2.0 and < 3.0.0"
-filepath = ">= 1.1.0 and < 2.0.0"
-gladvent = ">= 2.2.0 and < 3.0.0"
-gtempo = ">= 5.0.2 and < 6.0.0"
-gleam_regexp = ">= 1.0.0 and < 2.0.0"
-gleam_crypto = ">= 1.5.1 and < 2.0.0"
-
-[dev-dependencies]
-gleeunit = ">= 1.0.0 and < 2.0.0"
-
-[gladvent.2015.1]
-pt_1 = 138
-pt_2 = 1771
-
-[gladvent.2015.2]
-pt_1 = 1606483
-pt_2 = 3842356
-
-[gladvent.2015.3]
-pt_1 = 2565
-pt_2 = 2639
-
-[gladvent.2015.4]
-pt_1 = 117946
-pt_2 = 3938038
-
-[gladvent.2015.5]
-pt_1 = 238
-pt_2 = 69
-
-[gladvent.2015.6]
-# pt_1 =
-# pt_2 =
-
-[gladvent.2023.1]
-pt_1 = 56397
-pt_2 = 55701
-
-[gladvent.2024.1]
-pt_1 = 1223326
-pt_2 = 21070419
-
-[gladvent.2024.2]
-pt_1 = 390
-pt_2 = 439
-
-[gladvent.2024.3]
-pt_1 = 170068701
-pt_2 = 78683433
-
-[gladvent.2024.4]
-pt_1 = 2406
-pt_2 = 1807
-
-[gladvent.2024.5]
-pt_1 = 5208
-pt_2 = 6732
-
-[gladvent.2025.1]
-pt_1 = 1129
-pt_2 = 6638
-
-[gladvent.2025.2]
-pt_1 = 40055209690
-
-[gladvent.2025.3]
-pt_1 = 16812
+gleam_stdlib = ">= 0.44.0 and < 2.0.0"
+gleam_crypto = ">= 1.6.0 and < 2.0.0"
+gleam_regexp = ">= 1.1.1 and < 2.0.0"

@@ -17,11 +17,12 @@ fn split_line(value: String) {
 }
 
 pub fn parse(input: String) {
+  let input = string.trim(input)
   use line <- list.map(string.split(input, "\n"))
   split_line(line)
 }
 
-pub fn pt_1(input: List(#(Direction, Int))) {
+pub fn part1(input: List(#(Direction, Int))) {
   let result =
     list.fold(input, #(50, 0), fn(acc, cur) {
       let #(pos, count) = acc
@@ -48,7 +49,7 @@ const total_clicks = 100
 
 const initial_state = #(starting_pos, 0)
 
-pub fn pt_2(input: List(#(Direction, Int))) {
+pub fn part2(input: List(#(Direction, Int))) {
   let result =
     list.fold(input, initial_state, fn(acc, cur) {
       let #(pos, count) = acc
@@ -89,7 +90,7 @@ pub fn pt_2(input: List(#(Direction, Int))) {
   result.1
 }
 // Amazing solution by discord:kappa.23
-// pub fn pt_2(input: List(#(Int, Int))) {
+// pub fn part2(input: List(#(Int, Int))) {
 //   let acc =
 //     input
 //     |> list.fold(#(50, 0), fn(acc, rotation) {

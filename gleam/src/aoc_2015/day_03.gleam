@@ -5,6 +5,7 @@ import gleam/string
 import utils/grid.{type Point, Point}
 
 pub fn parse(input: String) {
+  let input = string.trim(input)
   use char <- list.map(string.to_graphemes(input))
 
   case char {
@@ -41,7 +42,7 @@ fn visit_santa(acc, item) {
 
 const santa = #(0, Point(0, 0))
 
-pub fn pt_1(input: List(grid.Point)) {
+pub fn part1(input: List(grid.Point)) {
   // dict for coordinates as key with count of visits
   // store current position.
   let initial_state = State(houses: dict.new(), pos: [santa])
@@ -55,7 +56,7 @@ fn visit_house_coop(state: State, direction: grid.Point, index: Int) {
 
 const robo_santa = #(1, Point(0, 0))
 
-pub fn pt_2(input: List(grid.Point)) {
+pub fn part2(input: List(grid.Point)) {
   let initial_state = State(houses: dict.new(), pos: [santa, robo_santa])
   let state = list.index_fold(input, initial_state, visit_house_coop)
   dict.fold(state.houses, 0, fn(acc, _k, _v) { acc + 1 })

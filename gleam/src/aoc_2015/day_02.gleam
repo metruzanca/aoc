@@ -8,6 +8,7 @@ pub type Item {
 }
 
 pub fn parse(input: String) {
+  let input = string.trim(input)
   use line <- list.map(string.split(input, "\n"))
   let assert Ok(#(l, rest)) = string.split_once(line, "x")
   let assert Ok(#(w, h)) = string.split_once(rest, "x")
@@ -44,7 +45,7 @@ fn min_perimeter(item: Item) {
 }
 
 // Calculate wrapping paper size
-pub fn pt_1(input: List(Item)) {
+pub fn part1(input: List(Item)) {
   use acc, item <- list.fold(input, 0)
 
   acc + surface_area(item) + min_side(item)
@@ -57,7 +58,7 @@ fn item_volume(item: Item) {
 // 3944695 is too high
 
 // Calculate Ribbon size
-pub fn pt_2(input: List(Item)) {
+pub fn part2(input: List(Item)) {
   use acc, item <- list.fold(input, 0)
 
   acc + min_perimeter(item) + item_volume(item)

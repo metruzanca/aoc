@@ -1,4 +1,3 @@
-import gleam/bool
 import gleam/int
 import gleam/list
 import gleam/string
@@ -8,14 +7,22 @@ type Input =
   List(#(Int, Int))
 
 pub fn parse(input: String) -> Input {
+  let input = string.trim(input)
   use line <- list.map(string.split(input, ","))
   let assert Ok(#(a, b)) = string.split_once(line, "-")
   #(quick.int(a), quick.int(b))
 }
 
-// const pt_1_example_answer = 1_227_775_554
+fn inclusive_range(start: Int, stop: Int) -> List(Int) {
+  let step = case start <= stop {
+    True -> 1
+    False -> -1
+  }
+  int.range(from: start, to: stop + step, with: [], run: list.prepend)
+  |> list.reverse
+}
 
-const pt_2_example_answer = 4_174_379_265
+// const part1_example_answer = 1_227_775_554
 
 // Checks if value is repeating digits/groups for the whole value e.g.
 // 1 1 1, 64 64, 2 2, 33 33 33. (spaces emphasis)
@@ -32,9 +39,7 @@ fn find_repeating_substring(value: Int) {
     False -> 1
   }
 
-  // echo value`
-
-  let sub_str_sizes = list.range(1, max_size) |> list.reverse
+  let sub_str_sizes = inclusive_range(1, max_size) |> list.reverse
 
   // Split the string into as many chunks as we can
 
@@ -59,11 +64,11 @@ fn is_repeating_pair(value: Int) {
   first == last
 }
 
-pub fn pt_1(input: Input) {
+pub fn part1(input: Input) {
   let all_ids =
     list.flat_map(input, fn(pair) {
       let #(a, b) = pair
-      list.range(a, b)
+      inclusive_range(a, b)
     })
 
   let result =
@@ -82,11 +87,11 @@ pub fn pt_1(input: Input) {
 // tried 3349553331 but was too low
 // tried 50857215695 but is too high
 
-pub fn pt_2(input: Input) {
+pub fn part2(input: Input) {
   let all_ids =
     list.flat_map(input, fn(pair) {
       let #(a, b) = pair
-      list.range(a, b)
+      inclusive_range(a, b)
     })
 
   let result =
@@ -96,14 +101,6 @@ pub fn pt_2(input: Input) {
         _ -> invalid_sum
       }
     })
-
-  echo #(
-    result == pt_2_example_answer,
-    "got: ",
-    result,
-    "expected: ",
-    pt_2_example_answer,
-  )
 
   result
 }

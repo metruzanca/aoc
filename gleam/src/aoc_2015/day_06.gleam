@@ -11,6 +11,7 @@ pub type Changes {
 }
 
 pub fn parse(input: String) {
+  let input = string.trim(input)
   input
   |> string.split("\n")
   |> list.filter(fn(s) { string.length(s) > 0 })
@@ -48,12 +49,12 @@ fn flip_lights(lights: List(BitArray), changes: List(Changes)) {
 // Two ideas:
 // - naive: dict(Point(), Bool)
 // - probably best learning: bit array?
-pub fn pt_1(input: List(Changes)) {
+pub fn part1(input: List(Changes)) {
   create_grid()
   |> flip_lights(input)
   |> count_lights
 }
 
-pub fn pt_2(input: List(Changes)) {
+pub fn part2(input: List(Changes)) {
   todo as "part 2 not implemented"
 }

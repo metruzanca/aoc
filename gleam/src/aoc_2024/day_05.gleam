@@ -12,6 +12,7 @@ import gleam/string
 import utils/quick
 
 pub fn parse(input: String) {
+  let input = string.trim(input)
   let assert Ok(#(rules, lines)) = string.split_once(input, "\n\n")
 
   let rules =
@@ -41,7 +42,7 @@ pub fn parse(input: String) {
 pub type Parsed =
   #(dict.Dict(Int, List(Int)), List(List(Int)))
 
-pub fn pt_1(input: Parsed) {
+pub fn part1(input: Parsed) {
   let #(rules, lines) = input
   use count, line <- list.fold(lines, 0)
 
@@ -49,7 +50,7 @@ pub fn pt_1(input: Parsed) {
   count + get_middle(line)
 }
 
-pub fn pt_2(input: Parsed) {
+pub fn part2(input: Parsed) {
   let #(rules, lines) = input
   use count, line <- list.fold(lines, 0)
 

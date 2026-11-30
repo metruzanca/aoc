@@ -25,12 +25,13 @@ pub const directions = [
 // Otherwise, I had no idea how to approach this problem in a FP way
 
 pub fn parse(input: String) -> Grid(String) {
+  let input = string.trim(input)
   use graph, line, x <- list.index_fold(string.split(input, "\n"), dict.new())
   use graph, item, y <- list.index_fold(string.to_graphemes(line), graph)
   dict.insert(graph, Point(x, y), item)
 }
 
-pub fn pt_1(grid: Grid(String)) {
+pub fn part1(grid: Grid(String)) {
   use count, point, _ <- dict.fold(grid, 0)
   count + count_words(grid, point, "XMAS")
 }
@@ -72,7 +73,7 @@ fn word_lookups(str: String, pos: Point) -> List(Word) {
   Point(pos.x + x * index, pos.y + y * index)
 }
 
-pub fn pt_2(grid: Grid(String)) {
+pub fn part2(grid: Grid(String)) {
   use count, point, _ <- dict.fold(grid, 0)
   count + count_mas_words(grid, point)
 }

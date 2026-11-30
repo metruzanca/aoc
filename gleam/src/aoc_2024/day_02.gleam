@@ -4,16 +4,17 @@ import utils/quick
 import utils/ulist
 
 pub fn parse(input: String) {
+  let input = string.trim(input)
   use line <- list.map(string.split(input, "\n"))
   string.split(line, " ")
   |> list.map(quick.int)
 }
 
-pub fn pt_1(input: List(List(Int))) {
+pub fn part1(input: List(List(Int))) {
   list.count(input, safe)
 }
 
-pub fn pt_2(input: List(List(Int))) {
+pub fn part2(input: List(List(Int))) {
   list.count(input, fuzzy_safe)
 }
 

@@ -4,6 +4,7 @@ import gleam/string
 import utils/quick
 
 pub fn parse(input: String) {
+  let input = string.trim(input)
   use lines <- list.map(string.split(input, "\n"))
   string.split(lines, "   ")
   |> list.map(quick.int)
@@ -12,7 +13,7 @@ pub fn parse(input: String) {
 // TODO to remove left,right, use tuple of lists instead!
 // Then see if possible to remove the transpose |> map |> transpose
 
-pub fn pt_1(input: List(List(Int))) {
+pub fn part1(input: List(List(Int))) {
   input
   |> list.transpose
   |> list.map(fn(col) { list.sort(col, by: int.compare) })
@@ -23,7 +24,7 @@ pub fn pt_1(input: List(List(Int))) {
   })
 }
 
-pub fn pt_2(columns: List(List(Int))) {
+pub fn part2(columns: List(List(Int))) {
   let columns = list.transpose(columns)
   let assert [left, right] = columns
 

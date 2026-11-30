@@ -3,8 +3,11 @@
 
 # AOC related files
 .aocdlconfig
-**/input/**/*.txt
-!**/input/**/*.example.txt
+inputs/**/*.txt
+!inputs/**/*.example.txt
+
+# advent generated runners
+.advent/
 
 # Language artifacts
 **/gleam/build

@@ -6,6 +6,7 @@ import gleam/option.{None, Some}
 import gleam/string
 
 pub fn parse(input: String) {
+  let input = string.trim(input)
   input |> string.split("\n") |> list.map(string.to_graphemes)
 }
 
@@ -35,7 +36,7 @@ fn has_invalid_pairs(chars: List(String)) {
   list.Continue(acc)
 }
 
-pub fn pt_1(input: List(List(String))) {
+pub fn part1(input: List(List(String))) {
   use acc, chars <- list.fold(input, 0)
   // Doing it in 2 passes for simplicity
   use <- bool.guard(count_vowels(chars) < 3, acc)
@@ -102,7 +103,7 @@ fn missing_repeating_with_separator(chars: List(String)) {
   })
 }
 
-pub fn pt_2(input: List(List(String))) {
+pub fn part2(input: List(List(String))) {
   use acc, chars <- list.fold(input, 0)
 
   use <- bool.guard(missing_twice_appearing_pair(chars), acc)
