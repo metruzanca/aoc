@@ -1,6 +1,7 @@
 package day01
 
 import (
+	"advent/utils"
 	"cmp"
 	"slices"
 	"strconv"
@@ -16,18 +17,11 @@ type count struct {
 	count int
 }
 
-type order int
-
-const (
-	desc order = -1
-	asc  order = 1
-)
-
-func (o order) cmp(a, b count) int {
-	return int(o) * cmp.Compare(a.count, b.count)
+func byCount(a, b count) int {
+	return cmp.Compare(b.count, a.count)
 }
 
-func box_sorter(lines []string, order order) []count {
+func solve(lines []string, by func(a count, b count) int) int {
 	counts := map[int]int{}
 
 	for _, line := range lines {
@@ -40,17 +34,15 @@ func box_sorter(lines []string, order order) []count {
 		entries = append(entries, count{key: k, count: v})
 	}
 
-	slices.SortFunc(entries, order.cmp)
+	slices.SortFunc(entries, by)
 
-	return entries
+	return entries[0].key * entries[1].key * entries[2].key
 }
 
 func Part1(lines []string) int {
-	entries := box_sorter(lines, desc)
-	return entries[0].key * entries[1].key * entries[2].key
+	return solve(lines, byCount)
 }
 
 func Part2(lines []string) int {
-	entries := box_sorter(lines, asc)
-	return entries[0].key * entries[1].key * entries[2].key
+	return solve(lines, utils.Reversed(byCount))
 }
