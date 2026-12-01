@@ -31,4 +31,4 @@ default_language = 'go'
 
 [results.2026]
 [results.2026.go]
-1 = { part1 = "215\n637\n983\n134626765", part2 = "991\n249\n893\n220355787" }
+1 = { part1 = "134626765", part2 = "220355787" }
