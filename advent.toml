@@ -2,9 +2,7 @@ version = 1
 languages = ['gleam', 'go']
 default_language = 'go'
 
-[results]
 [results.2015]
-[results.2015.gleam]
 1 = { part1 = '138', part2 = '1771' }
 2 = { part1 = '1606483', part2 = '3842356' }
 3 = { part1 = '2565', part2 = '2639' }
@@ -12,11 +10,9 @@ default_language = 'go'
 5 = { part1 = '238', part2 = '69' }
 
 [results.2023]
-[results.2023.gleam]
 1 = { part1 = '56397', part2 = '55701' }
 
 [results.2024]
-[results.2024.gleam]
 1 = { part1 = '1223326', part2 = '21070419' }
 2 = { part1 = '390', part2 = '439' }
 3 = { part1 = '170068701', part2 = '78683433' }
@@ -24,11 +20,9 @@ default_language = 'go'
 5 = { part1 = '5208', part2 = '6732' }
 
 [results.2025]
-[results.2025.gleam]
 1 = { part1 = '1129', part2 = '6638' }
 2 = { part1 = '40055209690' }
 3 = { part1 = '16812' }
 
 [results.2026]
-[results.2026.go]
-1 = { part1 = "134626765", part2 = "220355787" }
+1 = { part1 = '134626765', part2 = '220355787', example1 = '186276', example2 = '193050' }
