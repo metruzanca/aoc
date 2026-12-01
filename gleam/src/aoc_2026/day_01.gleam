@@ -3,14 +3,9 @@ import gleam/int
 import gleam/list
 import gleam/option
 import gleam/order
+import gleam/pair
 import gleam/string
 import utils/quick
-
-pub fn parse(input: String) -> List(Int) {
-  input
-  |> string.split("\n")
-  |> list.map(quick.int)
-}
 
 fn count(boxes: List(Int)) {
   use counts, box <- list.fold(boxes, dict.new())
@@ -23,21 +18,24 @@ fn by_count(a: #(Int, Int), b: #(Int, Int)) -> order.Order {
 }
 
 fn solve(
-  boxes: List(Int),
+  boxes: String,
   by: fn(#(Int, Int), #(Int, Int)) -> order.Order,
 ) -> Int {
   boxes
+  |> string.split("\n")
+  |> list.map(quick.int)
   |> count
   |> dict.to_list
   |> list.sort(by)
   |> list.take(3)
-  |> list.fold(1, fn(acc, cur) { acc * cur.0 })
+  |> list.map(pair.first)
+  |> int.product
 }
 
-pub fn part1(input: List(Int)) -> Int {
+pub fn part1(input: String) -> Int {
   solve(input, by_count)
 }
 
-pub fn part2(input: List(Int)) -> Int {
+pub fn part2(input: String) -> Int {
   solve(input, order.reverse(by_count))
 }
