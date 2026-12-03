@@ -17,9 +17,9 @@
 ## Wisdom (Communities)
 - [Gleam Discord](https://discord.gg/Fm8Pwmy)
   Official, active, beginner-friendly. Use for: "why does this type error?" and idiomatic refactors.
-- [r/gleamlang](https://reddit.com/r/gleamlang)
+- [r/gleamlang](https://www.reddit.com/r/gleamlang/)
   Smaller than Discord, good for longer questions and examples.
-- [r/adventofcode](https://reddit.com/r/adventofcode)
+- [r/adventofcode](https://www.reddit.com/r/adventofcode/)
   Use after solving, or when stuck on a puzzle concept. Spoilers are common.
 
 ## Gaps

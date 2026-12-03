@@ -135,6 +135,12 @@ set.contains(trees, Point(1, 1))
           <code>utils/grid.gleam</code>. Use it if you like. The snippet above
           defines the same shape so it stands alone.
         </p>
+        <p>Add these imports at the top of <code>day_03.gleam</code>:</p>
+        <pre><code>import gleam/dict
+import gleam/int
+import gleam/list
+import gleam/set
+import gleam/string</code></pre>
         <p>
           Source:
           <a href="https://hexdocs.pm/gleam_stdlib/gleam/set.html#contains"
@@ -165,8 +171,10 @@ set.contains(trees, Point(1, 1))
 }</code></pre>
 
         <p>
-          Then the whole map falls out of a pipeline. The empty final row from
-          a trailing newline produces no points, so it is harmless.
+          <code>filter_map</code> keeps the <code>Ok</code> values and drops
+          the <code>Error</code> values, so the <code>case</code> doubles as a
+          filter. Then the whole map falls out of a pipeline. The empty final
+          row from a trailing newline produces no points, so it is harmless.
         </p>
 
         <pre><code>fn parse(input: String) -&gt; set.Set(Point) {
@@ -450,6 +458,9 @@ set.contains(trees, Point(1, 1))
             Write <code>count_squares(trees)</code> as a
             <code>list.fold</code> over the candidate edges. Add one when
             <code>is_square</code> returns <code>True</code>.
+            <pre><code>fn count_squares(trees: set.Set(Point)) -&gt; Int {
+  // your fold here
+}</code></pre>
           </li>
           <li>
             Run it on <code>03.example.txt</code>. The 5 by 5 map should
