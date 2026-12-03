@@ -1,6 +1,6 @@
 version = 1
 languages = ['gleam', 'go']
-default_language = 'go'
+default_language = 'gleam'
 
 [results.2015]
 1 = { part1 = '138', part2 = '1771' }
@@ -26,3 +26,4 @@ default_language = 'go'
 
 [results.2026]
 1 = { part1 = '134626765', part2 = '220355787', example1 = '186276', example2 = '193050' }
+2 = { part1 = '3865' }
