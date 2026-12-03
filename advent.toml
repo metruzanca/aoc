@@ -26,4 +26,4 @@ default_language = 'gleam'
 
 [results.2026]
 1 = { part1 = '134626765', part2 = '220355787', example1 = '186276', example2 = '193050' }
-2 = { part1 = '3865' }
+2 = { part1 = '3865', part2 = '6271' }
