@@ -1,0 +1,372 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Gleam grid toolkit | AoC reference</title>
+    <link rel="stylesheet" href="../assets/lesson.css" />
+  </head>
+  <body>
+    <main class="page reference">
+      <header>
+        <p class="kicker">Reference · Advent of Code · Gleam</p>
+        <h1>Gleam grid toolkit</h1>
+        <p class="lede">
+          The small set of stdlib functions that turn a text grid into points,
+          pairs, and counts. Keep this open while you write
+          <code>day_03.gleam</code>.
+        </p>
+      </header>
+
+      <div class="reference-grid">
+        <section>
+          <h2>Model</h2>
+          <p>
+            Use a custom type for a point and a set for membership. Sets are
+            the right default when the question is "is this cell occupied?"
+          </p>
+          <pre><code>pub type Point {
+  Point(x: Int, y: Int)
+}
+
+// Set(Point)
+let trees = set.from_list(points)
+
+set.contains(trees, Point(x, y))
+// True or False</code></pre>
+          <p>
+            A <code>Dict(Point, value)</code> is better when each cell carries
+            data. A set is enough when it only needs to exist.
+          </p>
+        </section>
+
+        <section>
+          <h2>Parse a text grid</h2>
+          <p>
+            Split lines, index the rows, index the columns, keep the cells you
+            care about.
+          </p>
+          <pre><code>fn row_points(row: String, y: Int) -&gt; List(Point) {
+  row
+  |> string.to_graphemes
+  |> list.index_map(fn(cell, x) { #(cell, x) })
+  |> list.filter_map(fn(cell_and_x) {
+    case cell_and_x {
+      #("#", x) -&gt; Ok(Point(x: x, y: y))
+      _ -&gt; Error(Nil)
+    }
+  })
+}
+
+fn parse(input: String) -&gt; set.Set(Point) {
+  input
+  |> string.split("\n")
+  |> list.index_map(row_points)
+  |> list.flatten
+  |> set.from_list
+}</code></pre>
+          <p>
+            A trailing newline creates an empty row, not a crash. Empty rows
+            produce no points.
+          </p>
+        </section>
+
+        <section>
+          <h2>Group by row</h2>
+          <p>
+            <code>list.group</code> turns a flat list into a dict keyed by the
+            function you give it. Here the key is <code>y</code>.
+          </p>
+          <pre><code>trees
+|> set.to_list
+|> list.group(by: fn(point) { point.y })
+// Dict(Int, List(Point))</code></pre>
+          <p>
+            The values keep no useful order. Sort before pairing.
+          </p>
+        </section>
+
+        <section>
+          <h2>Every pair in a row</h2>
+          <p>
+            <code>combination_pairs</code> returns each unordered pair once.
+            It is the natural generator for top edges.
+          </p>
+          <pre><code>list.combination_pairs([0, 2, 4])
+// [#(0, 2), #(0, 4), #(2, 4)]
+
+list.combination_pairs([4, 0, 2])
+// [#(4, 0), #(4, 2), #(0, 2)]</code></pre>
+          <p>
+            The second line is why you sort first. Pairs follow input order,
+            so unsorted x-coordinates give negative side lengths.
+          </p>
+        </section>
+
+        <section>
+          <h2>Candidate top edges</h2>
+          <p>
+            This helper returns every candidate edge as
+            <code>#(y, #(x1, x2))</code> with <code>x1 &lt; x2</code>.
+          </p>
+          <pre><code>type Edge =
+  #(Int, #(Int, Int))
+
+fn row_pairs(trees: set.Set(Point)) -&gt; List(Edge) {
+  trees
+  |> set.to_list
+  |> list.group(by: fn(point) { point.y })
+  |> dict.to_list
+  |> list.flat_map(fn(row) {
+    let #(y, points) = row
+    points
+    |> list.map(fn(point) { point.x })
+    |> list.sort(int.compare)
+    |> list.combination_pairs
+    |> list.map(fn(pair) { #(y, pair) })
+  })
+}</code></pre>
+        </section>
+
+        <section>
+          <h2>Square check</h2>
+          <p>
+            A top edge at row <code>y</code> with sides
+            <code>x1</code> and <code>x2</code> has side length
+            <code>d = x2 - x1</code>. The other corners are one side length
+            down.
+          </p>
+          <pre><code>fn is_square(
+  trees: set.Set(Point),
+  y: Int,
+  x1: Int,
+  x2: Int,
+) -&gt; Bool {
+  let d = x2 - x1
+  set.contains(trees, Point(x1, y + d))
+  &amp;&amp; set.contains(trees, Point(x2, y + d))
+}</code></pre>
+          <p>
+            Two lookups. No loops inside the check. If this function is
+            correct, the rest is counting.
+          </p>
+        </section>
+
+        <section>
+          <h2>Count with fold</h2>
+          <p>
+            <code>list.fold</code> carries an accumulator through a list. Start
+            at zero and add one for each true predicate.
+          </p>
+          <pre><code>list.fold([1, 2, 3], 0, fn(total, n) { total + n })
+// 6
+
+list.fold(candidates, 0, fn(count, candidate) {
+  let #(y, #(x1, x2)) = candidate
+  case is_square(trees, y, x1, x2) {
+    True -&gt; count + 1
+    False -&gt; count
+  }
+})</code></pre>
+          <p>
+            This is the shape. You still provide the wrapper function and the
+            pipeline that produces <code>candidates</code>.
+          </p>
+        </section>
+
+        <section>
+          <h2>Worked numbers</h2>
+          <table>
+            <thead>
+              <tr>
+                <th>Map</th>
+                <th>Squares</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Full 5 by 5</td>
+                <td>30 = 16 + 9 + 4 + 1</td>
+              </tr>
+              <tr>
+                <td><code>#.#.#</code> on rows 1, 3, 5</td>
+                <td>5 (four small, one large)</td>
+              </tr>
+              <tr>
+                <td>Four corners of a 3 by 3</td>
+                <td>1</td>
+              </tr>
+              <tr>
+                <td>Trees at x = 2 and x = 7</td>
+                <td>side length 5, not 6</td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+
+        <section>
+          <h2>Failure modes</h2>
+          <dl class="term-list">
+            <dt>Double count</dt>
+            <dd>
+              Checking above and below. Pick the top edge and look down only.
+            </dd>
+            <dt>Negative side length</dt>
+            <dd>
+              Forgetting <code>list.sort(int.compare)</code> before
+              <code>combination_pairs</code>.
+            </dd>
+            <dt>Off by one</dt>
+            <dd>
+              Using <code>x2 - x1 + 1</code>. The side length is a distance,
+              <code>x2 - x1</code>.
+            </dd>
+            <dt>Too many pairs</dt>
+            <dd>
+              Pairing all trees instead of pairing within a row. A top edge
+              has one shared <code>y</code>.
+            </dd>
+            <dt>Indexing a list</dt>
+            <dd>
+              Gleam lists are linked lists. Use sets, dicts, and folds instead
+              of <code>list.at</code> in a loop.
+            </dd>
+          </dl>
+        </section>
+      </div>
+
+      <section>
+        <h2>Function cheat sheet</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Function</th>
+              <th>Use it for</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>
+                <a href="https://hexdocs.pm/gleam_stdlib/gleam/list.html#index_map"
+                  ><code>list.index_map</code></a
+                >
+              </td>
+              <td>
+                Turn rows or cells into indexed values:
+                <code>fn(item, index) -&gt; value</code>.
+              </td>
+            </tr>
+            <tr>
+              <td>
+                <a href="https://hexdocs.pm/gleam_stdlib/gleam/list.html#filter_map"
+                  ><code>list.filter_map</code></a
+                >
+              </td>
+              <td>
+                Keep only the <code>Ok</code> values from a fallible mapping.
+              </td>
+            </tr>
+            <tr>
+              <td>
+                <a href="https://hexdocs.pm/gleam_stdlib/gleam/list.html#group"
+                  ><code>list.group</code></a
+                >
+              </td>
+              <td>
+                Bucket items by a key, for example all points in the same row.
+              </td>
+            </tr>
+            <tr>
+              <td>
+                <a href="https://hexdocs.pm/gleam_stdlib/gleam/list.html#combination_pairs"
+                  ><code>list.combination_pairs</code></a
+                >
+              </td>
+              <td>
+                Every unordered pair once, for example every top edge in a row.
+              </td>
+            </tr>
+            <tr>
+              <td>
+                <a href="https://hexdocs.pm/gleam_stdlib/gleam/list.html#fold"
+                  ><code>list.fold</code></a
+                >
+              </td>
+              <td>
+                Carry a count or other accumulator through a list.
+              </td>
+            </tr>
+            <tr>
+              <td>
+                <a href="https://hexdocs.pm/gleam_stdlib/gleam/set.html#contains"
+                  ><code>set.contains</code></a
+                >
+              </td>
+              <td>Is this point in the set? Logarithmic time.</td>
+            </tr>
+            <tr>
+              <td>
+                <a href="https://hexdocs.pm/gleam_stdlib/gleam/dict.html#to_list"
+                  ><code>dict.to_list</code></a
+                >
+              </td>
+              <td>
+                Turn a grouped dict into <code>#(key, value)</code> pairs.
+              </td>
+            </tr>
+            <tr>
+              <td>
+                <a href="https://hexdocs.pm/gleam_stdlib/gleam/string.html#to_graphemes"
+                  ><code>string.to_graphemes</code></a
+                >
+              </td>
+              <td>Split a row into single-character strings.</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section>
+        <h2>Terms</h2>
+        <dl class="term-list">
+          <dt>Axis-aligned square</dt>
+          <dd>
+            A square whose sides run along the grid axes. This puzzle counts
+            these only.
+          </dd>
+          <dt>Top edge</dt>
+          <dd>
+            The edge of a square with the smallest <code>y</code>. It is
+            unique, which is why checking downward counts each square once.
+          </dd>
+          <dt>Candidate edge</dt>
+          <dd>
+            Two trees in the same row, with distinct x-coordinates. It might
+            be the top edge of a square.
+          </dd>
+          <dt>Membership test</dt>
+          <dd>
+            A yes or no answer to "is this value in the set?", provided by
+            <code>set.contains</code>.
+          </dd>
+        </dl>
+      </section>
+
+      <footer class="lesson-footer">
+        <p>
+          Lesson:
+          <a href="../lessons/0001-squares-from-row-pairs.html"
+            >Squares are top edges</a
+          >. Mission: <a href="../MISSION.md">MISSION.md</a>.
+        </p>
+        <p>
+          Sources:
+          <a href="https://tour.gleam.run/">Gleam Language Tour</a>,
+          <a href="https://hexdocs.pm/gleam_stdlib/"
+            >Gleam standard library docs</a
+          >, <a href="https://adventofcode.com/2026/day/3">AoC 2026 Day 3</a>.
+        </p>
+      </footer>
+    </main>
+  </body>
+</html>

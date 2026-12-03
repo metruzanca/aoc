@@ -1,0 +1,516 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Squares are top edges | AoC 2026 Day 3</title>
+    <link rel="stylesheet" href="../assets/lesson.css" />
+    <script src="../assets/quiz.js" defer></script>
+    <script src="../assets/square-counter.js" defer></script>
+  </head>
+  <body>
+    <main class="page lesson">
+      <header>
+        <p class="kicker">Advent of Code 2026 · Day 3 · Lesson 1</p>
+        <h1>Squares are top edges</h1>
+        <p class="lede">
+          Your guess is right: pair the trees in each row, then test whether
+          the other two corners exist. The work is turning that idea into
+          Gleam without counting a square twice.
+        </p>
+      </header>
+
+      <section>
+        <h2>1. The geometry in one line</h2>
+        <p>
+          A tree is a point <code>(x, y)</code>. The squares in this puzzle are
+          axis-aligned: their sides run along the grid. The examples prove it.
+          A full 5 by 5 map contains 30 axis-aligned squares, which is exactly
+          <code>16 + 9 + 4 + 1</code>. If tilted squares counted, the answer
+          would be larger.
+        </p>
+        <p>
+          Pick the <strong>top edge</strong> of a square. If its corners are
+          <code>(x1, y)</code> and <code>(x2, y)</code>, the side length is
+          <code>d = x2 - x1</code>. The square exists exactly when trees also
+          sit at <code>(x1, y + d)</code> and <code>(x2, y + d)</code>.
+        </p>
+
+        <figure>
+          <svg
+            class="diagram"
+            viewBox="0 0 280 280"
+            role="img"
+            aria-labelledby="square-diagram-title"
+          >
+            <title id="square-diagram-title">
+              A square fixed by two trees on its top edge
+            </title>
+            <g class="diagram-grid">
+              <line x1="30" y1="30" x2="230" y2="30" />
+              <line x1="30" y1="80" x2="230" y2="80" />
+              <line x1="30" y1="130" x2="230" y2="130" />
+              <line x1="30" y1="180" x2="230" y2="180" />
+              <line x1="30" y1="230" x2="230" y2="230" />
+              <line x1="30" y1="30" x2="30" y2="230" />
+              <line x1="80" y1="30" x2="80" y2="230" />
+              <line x1="130" y1="30" x2="130" y2="230" />
+              <line x1="180" y1="30" x2="180" y2="230" />
+              <line x1="230" y1="30" x2="230" y2="230" />
+            </g>
+            <polygon
+              class="diagram-square"
+              points="30,30 180,30 180,180 30,180"
+            />
+            <line class="diagram-edge" x1="30" y1="30" x2="180" y2="30" />
+            <g class="diagram-tree">
+              <circle cx="30" cy="30" r="7" />
+              <circle cx="180" cy="30" r="7" />
+              <circle cx="30" cy="180" r="7" />
+              <circle cx="180" cy="180" r="7" />
+            </g>
+            <text class="diagram-label" x="105" y="18" text-anchor="middle">
+              d = x2 - x1
+            </text>
+            <text class="diagram-label" x="30" y="262" text-anchor="middle">
+              x1
+            </text>
+            <text class="diagram-label" x="180" y="262" text-anchor="middle">
+              x2
+            </text>
+            <text class="diagram-label" x="248" y="34" text-anchor="start">
+              y
+            </text>
+            <text class="diagram-label" x="248" y="184" text-anchor="start">
+              y + d
+            </text>
+          </svg>
+          <figcaption>
+            Two trees on the top edge fix the side length. Two lookups decide
+            whether the square exists.
+          </figcaption>
+        </figure>
+
+        <div class="callout warning">
+          <span class="callout-label">Count once</span>
+          <p>
+            Every square has exactly one top edge. Check downward only. If you
+            also check upward, you count every square twice. That is the most
+            common wrong answer on this puzzle.
+          </p>
+        </div>
+
+        <p>
+          One more trap: <code>d</code> is a distance, not a count of cells.
+          Trees at <code>x = 2</code> and <code>x = 7</code> have
+          <code>d = 5</code>, so the bottom row is <code>y + 5</code>.
+        </p>
+      </section>
+
+      <section>
+        <h2>2. Make the map a set of points</h2>
+        <p>
+          The question you ask thousands of times is: is there a tree at this
+          point? A <code>Set</code> answers that in logarithmic time, and it
+          keeps the geometry explicit. A 2D list would force you to index,
+          which is awkward in Gleam and easy to get wrong.
+        </p>
+
+        <pre><code>pub type Point {
+  Point(x: Int, y: Int)
+}
+
+let trees =
+  [Point(0, 0), Point(0, 2), Point(2, 0), Point(2, 2)]
+  |> set.from_list
+
+set.contains(trees, Point(2, 2))
+// True
+
+set.contains(trees, Point(1, 1))
+// False</code></pre>
+
+        <p>
+          This repo already has a <code>Point</code> type in
+          <code>utils/grid.gleam</code>. Use it if you like. The snippet above
+          defines the same shape so it stands alone.
+        </p>
+        <p>
+          Source:
+          <a href="https://hexdocs.pm/gleam_stdlib/gleam/set.html#contains"
+            ><code>set.contains</code> in the Gleam standard library</a
+          >.
+        </p>
+      </section>
+
+      <section>
+        <h2>3. Parse rows into points</h2>
+        <p>
+          Two functions do most of the parsing work.
+          <code>list.index_map</code> gives you the row index,
+          <code>string.to_graphemes</code> gives you the columns, and
+          <code>list.filter_map</code> keeps only the trees.
+        </p>
+
+        <pre><code>fn row_points(row: String, y: Int) -> List(Point) {
+  row
+  |> string.to_graphemes
+  |> list.index_map(fn(cell, x) { #(cell, x) })
+  |> list.filter_map(fn(cell_and_x) {
+    case cell_and_x {
+      #("#", x) -&gt; Ok(Point(x: x, y: y))
+      _ -&gt; Error(Nil)
+    }
+  })
+}</code></pre>
+
+        <p>
+          Then the whole map falls out of a pipeline. The empty final row from
+          a trailing newline produces no points, so it is harmless.
+        </p>
+
+        <pre><code>fn parse(input: String) -&gt; set.Set(Point) {
+  input
+  |> string.split("\n")
+  |> list.index_map(row_points)
+  |> list.flatten
+  |> set.from_list
+}</code></pre>
+
+        <p>
+          Sources:
+          <a href="https://hexdocs.pm/gleam_stdlib/gleam/list.html#index_map"
+            ><code>list.index_map</code></a
+          >,
+          <a href="https://hexdocs.pm/gleam_stdlib/gleam/list.html#filter_map"
+            ><code>list.filter_map</code></a
+          >,
+          <a href="https://hexdocs.pm/gleam_stdlib/gleam/string.html#to_graphemes"
+            ><code>string.to_graphemes</code></a
+          >.
+        </p>
+      </section>
+
+      <section>
+        <h2>4. Group by row, then take pairs</h2>
+        <p>
+          <code>list.combination_pairs</code> is the function you were
+          reaching for. It returns every unordered pair once. No self-pairs,
+          no reversed duplicates.
+        </p>
+
+        <pre><code>list.combination_pairs([0, 2, 4])
+// [#(0, 2), #(0, 4), #(2, 4)]</code></pre>
+
+        <p>
+          Group the trees by <code>y</code>, turn each group into sorted
+          x-coordinates, and pair them. Sorting matters: it guarantees
+          <code>x1 &lt; x2</code>, so <code>d</code> is positive and the
+          bottom row is below the top edge.
+        </p>
+
+        <pre><code>fn row_pairs(trees: set.Set(Point)) -&gt; List(#(Int, #(Int, Int))) {
+  trees
+  |> set.to_list
+  |> list.group(by: fn(point) { point.y })
+  |> dict.to_list
+  |> list.flat_map(fn(row) {
+    let #(y, points) = row
+    points
+    |> list.map(fn(point) { point.x })
+    |> list.sort(int.compare)
+    |> list.combination_pairs
+    |> list.map(fn(pair) { #(y, pair) })
+  })
+}</code></pre>
+
+        <table>
+          <thead>
+            <tr>
+              <th>Step</th>
+              <th>What it gives you</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>set.to_list</code></td>
+              <td>All tree points. Order does not matter.</td>
+            </tr>
+            <tr>
+              <td><code>list.group</code></td>
+              <td>A dict from each row <code>y</code> to the trees in it.</td>
+            </tr>
+            <tr>
+              <td><code>dict.to_list</code></td>
+              <td>Rows as <code>#(y, points)</code> pairs.</td>
+            </tr>
+            <tr>
+              <td><code>list.flat_map</code></td>
+              <td>One flat list of candidate top edges.</td>
+            </tr>
+            <tr>
+              <td><code>list.sort</code></td>
+              <td><code>x1 &lt; x2</code>, so <code>d</code> is positive.</td>
+            </tr>
+            <tr>
+              <td><code>combination_pairs</code></td>
+              <td>Every unique pair of x-coordinates in the row.</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <p>
+          Sources:
+          <a href="https://hexdocs.pm/gleam_stdlib/gleam/list.html#combination_pairs"
+            ><code>list.combination_pairs</code></a
+          >,
+          <a href="https://hexdocs.pm/gleam_stdlib/gleam/list.html#group"
+            ><code>list.group</code></a
+          >.
+        </p>
+      </section>
+
+      <section>
+        <h2>5. Check the other two corners</h2>
+        <p>
+          With a candidate top edge in hand, the square test is two set
+          lookups.
+        </p>
+
+        <pre><code>fn is_square(trees: set.Set(Point), y: Int, x1: Int, x2: Int) -&gt; Bool {
+  let d = x2 - x1
+  set.contains(trees, Point(x1, y + d))
+  &amp;&amp; set.contains(trees, Point(x2, y + d))
+}</code></pre>
+
+        <p>
+          Now the count is a fold: start at zero, add one for each candidate
+          whose bottom corners both exist.
+        </p>
+
+        <pre><code>list.fold([1, 2, 3], 0, fn(total, n) { total + n })
+// 6</code></pre>
+
+        <p>
+          That is the whole shape. The next step is yours: write
+          <code>count_squares(trees)</code> by folding over
+          <code>row_pairs(trees)</code> and calling <code>is_square</code> on
+          each candidate.
+        </p>
+      </section>
+
+      <section>
+        <h2>6. Practice</h2>
+        <p>
+          First, check your mental model on the 5 by 5 example. The map below
+          is <code>#.#.#</code> on rows 1, 3, and 5. It contains five squares:
+          four small, one large. Toggle a tree and watch the count move.
+        </p>
+
+        <div
+          class="sqc"
+          data-square-counter
+          data-size="5"
+          data-trees="0,0 0,2 0,4 2,0 2,2 2,4 4,0 4,2 4,4"
+        >
+          <p class="sqc-title">The 5 by 5 example</p>
+          <p class="sqc-hint">Click a cell to toggle a tree. The count updates immediately.</p>
+        </div>
+
+        <p>
+          Now a blank 4 by 4 map. Try to make exactly two squares. Then try to
+          make zero squares with four trees in a row.
+        </p>
+
+        <div class="sqc" data-square-counter data-size="4" data-trees="">
+          <p class="sqc-title">Your map</p>
+          <p class="sqc-hint">Build a pattern, then check it against the count.</p>
+        </div>
+
+        <div class="quiz" data-quiz>
+          <p class="quiz-question">
+            Which pair generator gives every unique top edge exactly once?
+          </p>
+          <div class="quiz-options">
+            <button
+              class="quiz-option"
+              data-correct="true"
+              data-why="Right. combination_pairs returns each unordered pair once."
+            >
+              Every unordered pair of x-coordinates
+            </button>
+            <button
+              class="quiz-option"
+              data-correct="false"
+              data-why="That is window_by_2. It only sees neighbours, so it misses wide squares."
+            >
+              Every adjacent pair of x-coordinates
+            </button>
+            <button
+              class="quiz-option"
+              data-correct="false"
+              data-why="That is permutations. It counts both orders of the same edge."
+            >
+              Every ordered pair of x-coordinates
+            </button>
+            <button
+              class="quiz-option"
+              data-correct="false"
+              data-why="That is permutations again, with extra duplicates. Use combination_pairs."
+            >
+              Every mirrored pair of x-coordinates
+            </button>
+          </div>
+          <p class="quiz-feedback" aria-live="polite"></p>
+        </div>
+
+        <div class="quiz" data-quiz>
+          <p class="quiz-question">
+            Which rows should you check for the bottom corners?
+          </p>
+          <div class="quiz-options">
+            <button
+              class="quiz-option"
+              data-correct="false"
+              data-why="That counts every square twice, once from the top and once from the bottom."
+            >
+              Both rows above and below
+            </button>
+            <button
+              class="quiz-option"
+              data-correct="true"
+              data-why="Right. One direction, one count. Pick the top edge and look down."
+            >
+              Only rows below the top
+            </button>
+            <button
+              class="quiz-option"
+              data-correct="false"
+              data-why="That also works if you are consistent, but pairing rows and looking up is easier to get wrong."
+            >
+              Only rows above the top
+            </button>
+            <button
+              class="quiz-option"
+              data-correct="false"
+              data-why="A square's other corners share x-coordinates with the top edge. Columns are not the right check here."
+            >
+              Only columns beside the top
+            </button>
+          </div>
+          <p class="quiz-feedback" aria-live="polite"></p>
+        </div>
+
+        <div class="quiz" data-quiz>
+          <p class="quiz-question">
+            What does <code>set.contains</code> answer for a point?
+          </p>
+          <div class="quiz-options">
+            <button
+              class="quiz-option"
+              data-correct="false"
+              data-why="Counting is not what a set does. A set answers a yes or no membership question."
+            >
+              How many trees live there
+            </button>
+            <button
+              class="quiz-option"
+              data-correct="false"
+              data-why="A set does not know about rows. It only knows whether a member is present."
+            >
+              Which row contains that tree
+            </button>
+            <button
+              class="quiz-option"
+              data-correct="true"
+              data-why="Right. It is a membership test, and it runs in logarithmic time."
+            >
+              Whether a tree exists there
+            </button>
+            <button
+              class="quiz-option"
+              data-correct="false"
+              data-why="That is prediction, not membership. A set only reports what is already in it."
+            >
+              Where the next tree grows
+            </button>
+          </div>
+          <p class="quiz-feedback" aria-live="polite"></p>
+        </div>
+      </section>
+
+      <section>
+        <h2>7. Your next step</h2>
+        <ol class="steps">
+          <li>
+            Put <code>parse</code>, <code>row_pairs</code>, and
+            <code>is_square</code> into <code>day_03.gleam</code>.
+          </li>
+          <li>
+            Write <code>count_squares(trees)</code> as a
+            <code>list.fold</code> over the candidate edges. Add one when
+            <code>is_square</code> returns <code>True</code>.
+          </li>
+          <li>
+            Run it on <code>03.example.txt</code>. The 5 by 5 map should
+            return 5. Then run part 1 on the real input.
+          </li>
+          <li>
+            If the answer is double what you expect, you checked both
+            directions. If it is zero, check the sort and the
+            <code>y + d</code> offset.
+          </li>
+        </ol>
+
+        <div class="callout">
+          <span class="callout-label">Primary source</span>
+          <p>
+            Read the short docs for
+            <a href="https://hexdocs.pm/gleam_stdlib/gleam/list.html#combination_pairs"
+              ><code>list.combination_pairs</code></a
+            >
+            and
+            <a href="https://hexdocs.pm/gleam_stdlib/gleam/set.html#contains"
+              ><code>set.contains</code></a
+            >. If pipelines or custom types still feel shaky, read the
+            <a href="https://tour.gleam.run/">Gleam Language Tour</a> sections
+            on lists and custom types.
+          </p>
+        </div>
+
+        <details>
+          <summary>Stuck? Open the small fold pattern</summary>
+          <p>
+            The fold still needs the candidate destructured. The shape is:
+          </p>
+          <pre><code>list.fold(candidates, 0, fn(count, candidate) {
+  let #(y, #(x1, x2)) = candidate
+  case is_square(trees, y, x1, x2) {
+    True -&gt; count + 1
+    False -&gt; count
+  }
+})</code></pre>
+          <p>
+            You still need to write the function around it and wire
+            <code>part1</code>. If it fails, bring me the function and the
+            number it returned.
+          </p>
+        </details>
+      </section>
+
+      <footer class="lesson-footer">
+        <p>
+          Reference:
+          <a href="../reference/gleam-grid-toolkit.html"
+            >Gleam grid toolkit</a
+          >. Mission: <a href="../MISSION.md">MISSION.md</a>. Lesson 1 of the
+          Day 3 sequence.
+        </p>
+        <p>
+          Ask your teacher follow-up questions in chat. Bring the failing
+          function, the expected number, and the number you got.
+        </p>
+      </footer>
+    </main>
+  </body>
+</html>
