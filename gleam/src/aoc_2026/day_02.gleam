@@ -1,3 +1,4 @@
+import gleam/bool
 import gleam/int
 import gleam/list
 import gleam/order
@@ -17,12 +18,9 @@ fn letter_to_number(letter: String) {
 
 fn run_robot_program(program: List(Int)) {
   use current, target <- list.fold(program, 0)
-  let step = case { target - current % 6 + 6 } % 6 {
-    0 -> 6
-    n -> n
-  }
-
-  current + step
+  let diff = { target - current } % 6
+  use <- bool.guard(diff <= 0, current + diff + 6)
+  current + diff
 }
 
 pub fn part1(input: String) {
