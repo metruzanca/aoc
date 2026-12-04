@@ -1,0 +1,7 @@
+[part1]
+examples = ["obbvb", "roygbv", "vbgyor", "vvvvvv"]
+answers = ["16", "11", "30", "35"]
+
+[part2]
+examples = ["rybryb", "vrvbvg", "groovyyoyo", "roygbvroygbvroygbv"]
+answers = ["32", "33", "55", "103"]

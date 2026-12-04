@@ -1,0 +1,13 @@
+[part1]
+examples = ["""
+#...#
+.....
+..#.#
+.....
+#.#.#
+"""]
+answers = ["2"]
+
+# [part2]
+# examples = ["your-example-here"]
+# answers = ["your-example-answer-here"]
